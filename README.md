@@ -10,9 +10,15 @@ My current focus is **BTC**: studying what price, volume and observed trading be
 
 ## What I am working on
 
-### BTC price and volume research
+### Live risk layer for BTC futures
 
-Interpretable strategies built from completed candles and traded volume. I turn price structure into explicit setup, entry and exit rules, then evaluate the complete trading policy rather than just a directional forecast. Price-only controls, no-trade outcomes and transaction costs are part of the comparison.
+An always-on risk guard that runs beside every BTC perpetual-futures position, discretionary or automated, on a small cloud server. Each position gets a stop budget sized from current equity and recent volatility; the guard exits first with post-only limit orders and keeps an exchange stop as a backup, and a daily loss lock closes everything and blocks new entries until the next reset. API keys are read-and-trade only and IP-restricted, every rule change ships with offline self-tests and hash-pinned files, and alerts go to my phone. Treasury and monitoring jobs (moving part of realized profit from futures to spot, signal alerts with no order permissions) run as separate services with separate keys.
+
+### Preregistered direction research
+
+New BTC direction ideas, mostly drawn from published papers, go through the same pipeline: preregister the rule, parameters, costs and kill criteria; freeze the document by hash; run the history once; compare against twin baselines (volatility-managed buy-and-hold, block permutations, delayed execution); and only then look at a sealed recent period once. No tuning after the fact, no retries, no sign flips. Most candidates have been killed, and that record is kept.
+
+The clearest finding so far is about horizon: at intraday holding periods, realistic fees and slippage are large relative to the price move, so weak signals do not survive. The research has therefore moved toward **1–10 day holds** with literature parameters and volatility-scaled sizing. Survivors are run as no-order forward shadows on the server before any capital is committed, and then at minimum size on a separate account.
 
 ### Market microstructure and C++
 
@@ -20,7 +26,7 @@ Event-level trades, quotes and order-book updates; local book reconstruction; an
 
 ### Execution and inventory analysis
 
-Reconstructing observed position changes from historical execution records and aligning them with contemporaneous candles and volume. I distinguish fills from orders, and separate new entries, additions, reductions, closes and reversals. A buy is not necessarily a new long position, and a fill timestamp is not an order-submission timestamp.
+Reconstructing observed position changes from historical execution records and aligning them with contemporaneous candles and volume. I distinguish fills from orders, and separate new entries, additions, reductions, closes and reversals. A buy is not necessarily a new long position, and a fill timestamp is not an order-submission timestamp. The same accounting now checks the live guard: every settled position is reconciled against exchange fills, fees and funding.
 
 ### ASRA and research infrastructure
 
@@ -65,8 +71,8 @@ I use **Codex and Claude** for implementation, testing and review, with explicit
 |---|---|
 | Quantitative research | Python, pandas, NumPy, scikit-learn, statsmodels, volatility models, probabilistic forecasting |
 | Statistical evaluation | Chronological validation, walk-forward studies, dependence-aware bootstrap inference, benchmark comparisons |
-| Systems | C++, SQL / SQLite, Git, Linux, AWS Lightsail, event-driven processing, deterministic replay |
-| Research integrity | Local test suites, source manifests, SHA-256 provenance, independent cash-flow checks, reproducible outputs |
+| Systems | C++, SQL / SQLite, Git, Linux, systemd, AWS Lightsail, event-driven processing, deterministic replay |
+| Research integrity | Preregistration with hash freezing, kill criteria, twin baselines, local test suites, SHA-256 provenance, independent cash-flow checks, reproducible outputs |
 
 ## Contact
 
